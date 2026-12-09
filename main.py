@@ -20,11 +20,10 @@ def dp_weight(items, W):
     """Max value with capacity W. Cost O(n * W)."""
     dp = [0] * (W + 1)
     for w, v in items:
-        # iterate capacities downward so each item is used at most once
-        for cap in range(W, w - 1, -1):
-            nv = dp[cap - w] + v
-            if nv > dp[cap]:
-                dp[cap] = nv
+        # the comprehension builds a new list from the old dp, so each
+        # item is used at most once; it runs at C speed instead of a
+        # Python loop over every capacity
+        dp[w:] = [a if a >= b + v else b + v for a, b in zip(dp[w:], dp)]
     return dp[W]
 
 
@@ -34,10 +33,9 @@ def dp_value(items, W, total_v):
     dp = [INF] * (total_v + 1)
     dp[0] = 0
     for w, v in items:
-        for val in range(total_v, v - 1, -1):
-            nw = dp[val - v] + w
-            if nw < dp[val]:
-                dp[val] = nw
+        # same trick as dp_weight: a new list from the old dp, each item
+        # used at most once, at C speed
+        dp[v:] = [a if a <= b + w else b + w for a, b in zip(dp[v:], dp)]
     for val in range(total_v, -1, -1):
         if dp[val] <= W:
             return val
